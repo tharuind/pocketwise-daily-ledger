@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ArrowLeft, ArrowLeftRight, EllipsisVertical, Menu, Minus, Plus, Settings as Gear, Wallet, NotebookTabs, CircleDollarSign,
-  ChevronDown, CalendarDays, Lock, Upload, Info, CloudUpload, CloudDownload, DatabaseZap, Trash2, X, Check, Delete, List, ThumbsUp,
+  ChevronDown, CalendarDays, Lock, Upload, Info, CloudUpload, CloudDownload, DatabaseZap, Trash2, X, Check, Delete, List, ThumbsUp, PenLine,
 } from "lucide-react";
 import { actions, accountBalance, useStore, type Category, type Rec, type State, type TxType, type Account } from "@/lib/monefy-store";
 import { label, range, shift, toInput, fromInput, type Period, type PeriodKind } from "@/lib/period";
 import { CURRENCIES, currencyName } from "@/lib/currencies";
 import { Icon, ICONS, COLORS } from "./icons";
+import { GoogleDriveSync } from "./GoogleDriveSync";
 
 const fmtMoney = (n: number, c: string) => `${c}${n < 0 ? "-" : ""}${Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 2 })}`;
 
@@ -326,8 +327,10 @@ function SettingsPanel({ s, back }: { s: State; back: () => void }) {
       }} right={<Lock size={30} className={st.passcode ? "text-teal" : ""} />}>Passcode protection</SetRow>
       <SetRow right={<ThumbsUp size={30} strokeWidth={1.3} />}>Review application</SetRow>
       <SetRow onClick={exportCsv} right={<Upload size={30} strokeWidth={1.3} />}>Export to file</SetRow>
-      <SetRow onClick={() => alert("Monefy Pro clone — simple money tracker. Data stays on this device.")}>About Monefy</SetRow>
-      <SetRow onClick={() => alert("All your data is stored only on this device.")}>Privacy Policy</SetRow>
+      <SetRow onClick={() => alert("Monefy Pro clone — simple money tracker. Data stays on this device unless you choose to sync it to Google Drive.")}>About Monefy</SetRow>
+      <SetRow onClick={() => alert("Your data stays on this device unless you choose Google Drive sync. Synced data is stored in your Google account's private appDataFolder. The app-lock passcode is not synced.")}>Privacy Policy</SetRow>
+      <Section>Synchronization</Section>
+      <GoogleDriveSync currentState={s} />
       <Section>Data backup</Section>
       <SetRow onClick={() => download(`monefy-backup-${toInput(new Date())}.json`, JSON.stringify(s), "application/json")}><span className="flex items-center gap-2"><CloudUpload size={28} strokeWidth={1.3} />Create data backup</span></SetRow>
       <SetRow onClick={() => file.current?.click()}><span className="flex items-center gap-2"><CloudDownload size={28} strokeWidth={1.3} />Restore data</span></SetRow>
@@ -393,14 +396,20 @@ function AddSheet({ s, init, defaultAccount, anchor, onClose }: { s: State; init
   const [note, setNote] = useState(e?.note ?? "");
   const [cat, setCat] = useState<string | undefined>(e?.categoryId ?? init.categoryId);
   const [picking, setPicking] = useState(false);
-  const color = type === "expense" ? "text-expense" : "text-income";
+  const selectedAccount = s.accounts.find((a) => a.id === account);
   const press = (k: string) => {
     if (k === "⌫") return setExpr((x) => x.slice(0, -1));
+    if (k === "=") return setExpr(String(amount));
     if (/[+\-×÷]/.test(k)) return setExpr((x) => (x === "" ? x : /[+\-×÷]$/.test(x) ? x.slice(0, -1) + k : x + k));
     if (k === ".") { const last = expr.split(/[+\-×÷]/).pop() ?? ""; if (last.includes(".")) return; }
     setExpr((x) => x + k);
   };
   const amount = evalExpr(expr);
+  const displayDate = new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(fromInput(date));
   const save = (categoryId: string) => {
     if (amount <= 0 || !account) return;
     actions.saveRecord({ ...(e ? { id: e.id } : {}), type, amount, categoryId, accountId: account, date: fromInput(date).toISOString(), note });
@@ -409,11 +418,12 @@ function AddSheet({ s, init, defaultAccount, anchor, onClose }: { s: State; init
   const cats = s.categories.filter((c) => c.type === type);
   return (
     <div className="fixed inset-0 z-40 mx-auto flex max-w-md flex-col bg-background">
-      <div className="flex items-center gap-3 bg-header px-3 py-3 text-header-foreground">
-        <button aria-label="Close" onClick={onClose}><ArrowLeft size={26} /></button>
-        <div className="flex flex-1 gap-2">
-          {(["expense", "income"] as TxType[]).map((t) => <button key={t} onClick={() => { setType(t); setCat(undefined); }} className={`rounded px-3 py-1 ${type === t ? (t === "expense" ? "bg-expense text-expense-foreground" : "bg-income text-income-foreground") : ""}`}>{t === "expense" ? "Expense" : "Income"}</button>)}
-        </div>
+      <div className="flex h-16 shrink-0 items-center gap-3 bg-header px-3 text-header-foreground">
+        <button aria-label="Close" className="p-1" onClick={onClose}><ArrowLeft size={34} strokeWidth={2} /></button>
+        <div className="flex-1 text-2xl font-semibold">{type === "expense" ? "New expense" : "New income"}</div>
+        <button aria-label="Switch expense and income" className="p-1" onClick={() => { setType(type === "expense" ? "income" : "expense"); setCat(undefined); }}>
+          <ArrowLeftRight size={34} strokeWidth={2} />
+        </button>
         {e && <button aria-label="Delete" onClick={() => { actions.deleteRecord(e.id); onClose(); }}><Trash2 size={22} /></button>}
       </div>
       {picking ? (
@@ -425,25 +435,44 @@ function AddSheet({ s, init, defaultAccount, anchor, onClose }: { s: State; init
         </div>
       ) : (
         <>
-          <div className="flex items-center gap-2 px-4 pt-3">
-            <select value={account} onChange={(ev) => setAccount(ev.target.value)} className="flex-1 rounded bg-drawer px-2 py-2">
-              {s.accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
-            </select>
-            <input type="date" value={date} onChange={(ev) => setDate(ev.target.value)} className="date-input rounded bg-drawer px-2 py-2" />
+          <div className="relative flex h-24 shrink-0 items-center justify-center">
+            <CalendarDays size={24} strokeWidth={1.8} />
+            <span className="ml-2 text-2xl">{displayDate}</span>
+            <input aria-label="Change date" type="date" value={date} onChange={(ev) => setDate(ev.target.value)} className="absolute inset-0 opacity-0" />
           </div>
-          <div className={`px-4 pt-4 text-right ${color}`}>
-            <div className="min-h-6 text-lg opacity-70">{/[+\-×÷]/.test(expr) ? expr : ""}</div>
-            <div className="text-5xl font-light">{s.settings.currency} {expr === "" ? "0" : amount}</div>
+          <div className="mx-4 h-32 shrink-0 rounded-sm bg-[oklch(0.78_0.14_168)] text-[oklch(0.98_0_0)] shadow-md">
+            <div className="grid h-full grid-cols-[92px_1fr_72px] items-center">
+              <div className="relative flex h-full flex-col items-center justify-center overflow-hidden border-r border-white/10 px-1">
+                <Icon name={selectedAccount?.icon ?? "banknote"} color="currentColor" size={40} strokeWidth={1.5} />
+                <span className="mt-1 max-w-full truncate text-lg">{selectedAccount?.name ?? "Account"}</span>
+                <span className="text-sm">{s.settings.currency}</span>
+                <select
+                  aria-label="Choose account"
+                  value={account}
+                  onChange={(ev) => setAccount(ev.target.value)}
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                >
+                  {s.accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+                </select>
+              </div>
+              <div className="text-center text-7xl font-light leading-none">{expr === "" ? "0" : amount}</div>
+              <button aria-label="Delete last digit" className="grid place-items-center" onClick={() => setExpr((x) => x.slice(0, -1))}>
+                <Delete size={42} strokeWidth={1.8} />
+              </button>
+            </div>
           </div>
-          <input value={note} onChange={(ev) => setNote(ev.target.value)} placeholder="Note" className="mx-4 mt-3 border-b border-foreground/30 bg-transparent py-2 outline-none" />
+          <div className="mx-4 mt-8 flex h-12 shrink-0 items-end border-b-2 border-[oklch(0.78_0.14_168)]">
+            <PenLine size={30} className="mb-2 text-[oklch(0.78_0.14_168)]" strokeWidth={1.6} />
+            <input aria-label="Note" value={note} onChange={(ev) => setNote(ev.target.value)} placeholder="Note" className="mb-2 ml-3 flex-1 bg-transparent text-2xl text-foreground outline-none placeholder:text-foreground" />
+          </div>
           {cat && <div className="mx-4 mt-2 flex items-center gap-2 text-sm opacity-80"><Icon name={s.categories.find((c) => c.id === cat)?.icon ?? "tag"} color={s.categories.find((c) => c.id === cat)?.color} size={22} />{s.categories.find((c) => c.id === cat)?.name}</div>}
-          <div className="mt-auto grid grid-cols-4 bg-drawer">
-            {["7","8","9","÷","4","5","6","×","1","2","3","-",".","0","⌫","+"].map((k) => (
-              <button key={k} onClick={() => press(k)} className={`h-16 border border-background text-2xl active:bg-section ${/[+\-×÷]/.test(k) ? "text-teal" : ""}`}>{k === "⌫" ? <Delete className="mx-auto" /> : k}</button>
+          <div className="mt-auto grid grid-cols-4 gap-2 px-2 pb-2">
+            {["1","2","3","+","4","5","6","-","7","8","9","×",".","0","=","÷"].map((k) => (
+              <button key={k} onClick={() => press(k)} className="h-16 border-2 border-foreground/20 rounded-sm bg-drawer text-4xl font-light active:bg-section">{k}</button>
             ))}
           </div>
           <button disabled={amount <= 0} onClick={() => (cat ? save(cat) : setPicking(true))}
-            className={`py-5 text-xl uppercase tracking-wider disabled:opacity-50 ${type === "expense" ? "bg-expense text-expense-foreground" : "bg-income text-income-foreground"}`}>
+            className={`h-20 shrink-0 text-3xl uppercase tracking-wider disabled:opacity-50 ${type === "expense" ? "bg-drawer text-foreground" : "bg-income text-income-foreground"}`}>
             {cat ? (e ? "Save" : `Add ${type}`) : "Choose category"}
           </button>
         </>
