@@ -8,12 +8,24 @@ import { label, range, shift, toInput, fromInput, type Period, type PeriodKind }
 import { CURRENCIES, currencyName } from "@/lib/currencies";
 import { Icon, ICONS, COLORS } from "./icons";
 import { GoogleDriveSync } from "./GoogleDriveSync";
+import { PocketWiseAccount, PocketWiseAuthProvider } from "./PocketWiseAuth";
+import { PocketWiseCloudLedgerProvider, PocketWiseCloudSyncStatus } from "./PocketWiseCloudLedger";
 
 const fmtMoney = (n: number, c: string) => `${c}${n < 0 ? "-" : ""}${Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 2 })}`;
 
 type RightView = null | "menu" | "categories" | "accounts" | "currencies" | "settings";
 
 export function MonefyApp() {
+  return (
+    <PocketWiseAuthProvider>
+      <PocketWiseCloudLedgerProvider>
+        <MonefyLedgerApp />
+      </PocketWiseCloudLedgerProvider>
+    </PocketWiseAuthProvider>
+  );
+}
+
+function MonefyLedgerApp() {
   const s = useStore();
   const { settings } = s;
   const [period, setPeriod] = useState<Period>({ kind: "day", anchor: new Date() });
@@ -327,8 +339,12 @@ function SettingsPanel({ s, back }: { s: State; back: () => void }) {
       }} right={<Lock size={30} className={st.passcode ? "text-teal" : ""} />}>Passcode protection</SetRow>
       <SetRow right={<ThumbsUp size={30} strokeWidth={1.3} />}>Review application</SetRow>
       <SetRow onClick={exportCsv} right={<Upload size={30} strokeWidth={1.3} />}>Export to file</SetRow>
-      <SetRow onClick={() => alert("Monefy Pro clone — simple money tracker. Data stays on this device unless you choose to sync it to Google Drive.")}>About Monefy</SetRow>
-      <SetRow onClick={() => alert("Your data stays on this device unless you choose Google Drive sync. Synced data is stored in your Google account's private appDataFolder. The app-lock passcode is not synced.")}>Privacy Policy</SetRow>
+      <SetRow onClick={() => alert("Monefy Pro clone — simple money tracker. You can keep a device-only ledger, sync a PocketWise account ledger, or use Google Drive backup.")}>About Monefy</SetRow>
+      <SetRow onClick={() => alert("PocketWise account data is stored separately for each signed-in account. Google Drive backup is separate and uses your Google account's private appDataFolder. The app-lock passcode stays on this device and is not uploaded.")}>Privacy Policy</SetRow>
+      <Section>PocketWise account</Section>
+      <PocketWiseAccount />
+      <Section>PocketWise cloud ledger</Section>
+      <PocketWiseCloudSyncStatus />
       <Section>Synchronization</Section>
       <GoogleDriveSync currentState={s} />
       <Section>Data backup</Section>

@@ -1,0 +1,10 @@
+{
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pocketwise-db",
+      "database_id": "384ae80e-bc49-4f4c-8ba8-096c4dad6ebc",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

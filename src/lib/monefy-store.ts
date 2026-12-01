@@ -11,8 +11,20 @@ export interface Settings {
 }
 export interface State { categories: Category[]; accounts: Account[]; records: Rec[]; transfers: Transfer[]; settings: Settings }
 
-const KEY = "monefy-clone-v1";
+export const LEGACY_LEDGER_KEY = "monefy-clone-v1";
+export const OFFLINE_LEDGER_KEY = `${LEGACY_LEDGER_KEY}:offline`;
+export const LEGACY_OWNER_KEY = `${LEGACY_LEDGER_KEY}:legacy-owner`;
+export const LEGACY_SEALED_KEY = `${LEGACY_LEDGER_KEY}:legacy-sealed`;
+const KEY = LEGACY_LEDGER_KEY;
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+
+export function userLedgerKey(userId: string): string {
+  return `${LEGACY_LEDGER_KEY}:${encodeURIComponent(userId)}`;
+}
+
+export function userLedgerMetaKey(userId: string): string {
+  return `${LEGACY_LEDGER_KEY}:sync:${encodeURIComponent(userId)}`;
+}
 
 const exp = (name: string, icon: string, color: string): Category => ({ id: uid(), name, type: "expense", icon, color });
 const inc = (name: string, icon: string, color: string): Category => ({ id: uid(), name, type: "income", icon, color });
@@ -39,27 +51,86 @@ export function defaultState(): State {
 
 let state: State = defaultState();
 let loaded = false;
+let activeStorageKey: string | null = KEY;
 const listeners = new Set<() => void>();
+
+function mergeState(value: unknown): State {
+  const defaults = defaultState();
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return defaults;
+  const stored = value as Partial<State>;
+  return {
+    ...defaults,
+    ...stored,
+    settings: { ...defaults.settings, ...(stored.settings ?? {}) },
+  };
+}
+
+export function readStoredText(key: string): string | null {
+  if (typeof window === "undefined") return null;
+  try { return window.localStorage.getItem(key); } catch { return null; }
+}
+
+export function writeStoredText(key: string, value: string): void {
+  if (typeof window === "undefined") return;
+  try { window.localStorage.setItem(key, value); } catch { /* Storage is optional. */ }
+}
+
+export function readStoredState(key: string): State | null {
+  const raw = readStoredText(key);
+  if (!raw) return null;
+  try { return mergeState(JSON.parse(raw) as unknown); } catch { return null; }
+}
+
+export function writeStateToKey(key: string, next: State): void {
+  writeStoredText(key, JSON.stringify(next));
+}
+
+/** Switches the live store to one cache only, resetting memory before notifying subscribers. */
+export function activateStore(storageKey: string | null, next: State): void {
+  activeStorageKey = storageKey;
+  state = mergeState(next);
+  loaded = true;
+  if (storageKey) writeStateToKey(storageKey, state);
+  listeners.forEach((listener) => listener());
+}
+
+/** Clears the active in-memory ledger without deleting any local cache. */
+export function clearActiveStore(): void {
+  activeStorageKey = null;
+  state = defaultState();
+  loaded = true;
+  listeners.forEach((listener) => listener());
+}
 
 function load() {
   if (loaded || typeof window === "undefined") return;
   loaded = true;
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) { const p = JSON.parse(raw) as State; state = { ...defaultState(), ...p, settings: { ...defaultState().settings, ...p.settings } }; }
-  } catch { /* ignore */ }
+  if (!activeStorageKey) return;
+  const stored = readStoredState(activeStorageKey);
+  if (stored) state = stored;
 }
 function commit(next: State) {
   state = next;
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* ignore */ }
+  if (activeStorageKey) writeStateToKey(activeStorageKey, state);
   listeners.forEach((l) => l());
+}
+
+export function subscribeStore(listener: () => void): () => void {
+  load();
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+export function getStoreSnapshot(): State {
+  load();
+  return state;
 }
 
 const serverSnap = defaultState();
 export function useStore(): State {
   return useSyncExternalStore(
-    (l) => { load(); listeners.add(l); l(); return () => listeners.delete(l); },
-    () => { load(); return state; },
+    (l) => { const unsubscribe = subscribeStore(l); l(); return unsubscribe; },
+    getStoreSnapshot,
     () => serverSnap,
   );
 }

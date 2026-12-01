@@ -10,33 +10,115 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiLedgerRouteImport } from './routes/api/ledger'
+import { Route as ApiAuthChallengeRouteImport } from './routes/api/auth/challenge'
+import { Route as ApiAuthCsrfRouteImport } from './routes/api/auth/csrf'
+import { Route as ApiAuthGoogleRouteImport } from './routes/api/auth/google'
+import { Route as ApiAuthLogoutRouteImport } from './routes/api/auth/logout'
+import { Route as ApiAuthSessionRouteImport } from './routes/api/auth/session'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiLedgerRoute = ApiLedgerRouteImport.update({
+  id: '/api/ledger',
+  path: '/api/ledger',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthChallengeRoute = ApiAuthChallengeRouteImport.update({
+  id: '/api/auth/challenge',
+  path: '/api/auth/challenge',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthCsrfRoute = ApiAuthCsrfRouteImport.update({
+  id: '/api/auth/csrf',
+  path: '/api/auth/csrf',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthGoogleRoute = ApiAuthGoogleRouteImport.update({
+  id: '/api/auth/google',
+  path: '/api/auth/google',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthLogoutRoute = ApiAuthLogoutRouteImport.update({
+  id: '/api/auth/logout',
+  path: '/api/auth/logout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthSessionRoute = ApiAuthSessionRouteImport.update({
+  id: '/api/auth/session',
+  path: '/api/auth/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/ledger': typeof ApiLedgerRoute
+  '/api/auth/challenge': typeof ApiAuthChallengeRoute
+  '/api/auth/csrf': typeof ApiAuthCsrfRoute
+  '/api/auth/google': typeof ApiAuthGoogleRoute
+  '/api/auth/logout': typeof ApiAuthLogoutRoute
+  '/api/auth/session': typeof ApiAuthSessionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/ledger': typeof ApiLedgerRoute
+  '/api/auth/challenge': typeof ApiAuthChallengeRoute
+  '/api/auth/csrf': typeof ApiAuthCsrfRoute
+  '/api/auth/google': typeof ApiAuthGoogleRoute
+  '/api/auth/logout': typeof ApiAuthLogoutRoute
+  '/api/auth/session': typeof ApiAuthSessionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/ledger': typeof ApiLedgerRoute
+  '/api/auth/challenge': typeof ApiAuthChallengeRoute
+  '/api/auth/csrf': typeof ApiAuthCsrfRoute
+  '/api/auth/google': typeof ApiAuthGoogleRoute
+  '/api/auth/logout': typeof ApiAuthLogoutRoute
+  '/api/auth/session': typeof ApiAuthSessionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/api/ledger'
+    | '/api/auth/challenge'
+    | '/api/auth/csrf'
+    | '/api/auth/google'
+    | '/api/auth/logout'
+    | '/api/auth/session'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/api/ledger'
+    | '/api/auth/challenge'
+    | '/api/auth/csrf'
+    | '/api/auth/google'
+    | '/api/auth/logout'
+    | '/api/auth/session'
+  id:
+    | '__root__'
+    | '/'
+    | '/api/ledger'
+    | '/api/auth/challenge'
+    | '/api/auth/csrf'
+    | '/api/auth/google'
+    | '/api/auth/logout'
+    | '/api/auth/session'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiLedgerRoute: typeof ApiLedgerRoute
+  ApiAuthChallengeRoute: typeof ApiAuthChallengeRoute
+  ApiAuthCsrfRoute: typeof ApiAuthCsrfRoute
+  ApiAuthGoogleRoute: typeof ApiAuthGoogleRoute
+  ApiAuthLogoutRoute: typeof ApiAuthLogoutRoute
+  ApiAuthSessionRoute: typeof ApiAuthSessionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +130,59 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/ledger': {
+      id: '/api/ledger'
+      path: '/api/ledger'
+      fullPath: '/api/ledger'
+      preLoaderRoute: typeof ApiLedgerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/challenge': {
+      id: '/api/auth/challenge'
+      path: '/api/auth/challenge'
+      fullPath: '/api/auth/challenge'
+      preLoaderRoute: typeof ApiAuthChallengeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/csrf': {
+      id: '/api/auth/csrf'
+      path: '/api/auth/csrf'
+      fullPath: '/api/auth/csrf'
+      preLoaderRoute: typeof ApiAuthCsrfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/google': {
+      id: '/api/auth/google'
+      path: '/api/auth/google'
+      fullPath: '/api/auth/google'
+      preLoaderRoute: typeof ApiAuthGoogleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/logout': {
+      id: '/api/auth/logout'
+      path: '/api/auth/logout'
+      fullPath: '/api/auth/logout'
+      preLoaderRoute: typeof ApiAuthLogoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/session': {
+      id: '/api/auth/session'
+      path: '/api/auth/session'
+      fullPath: '/api/auth/session'
+      preLoaderRoute: typeof ApiAuthSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiLedgerRoute: ApiLedgerRoute,
+  ApiAuthChallengeRoute: ApiAuthChallengeRoute,
+  ApiAuthCsrfRoute: ApiAuthCsrfRoute,
+  ApiAuthGoogleRoute: ApiAuthGoogleRoute,
+  ApiAuthLogoutRoute: ApiAuthLogoutRoute,
+  ApiAuthSessionRoute: ApiAuthSessionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

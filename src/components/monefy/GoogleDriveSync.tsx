@@ -118,7 +118,7 @@ async function findBackup(token: Token): Promise<DriveFile | undefined> {
   return result.files?.[0];
 }
 
-function makeBackup(state: State): Backup {
+export function makeBackup(state: State): Backup {
   return {
     schemaVersion: 1,
     updatedAt: new Date().toISOString(),
@@ -198,11 +198,15 @@ function isState(value: unknown): value is State {
   );
 }
 
-function parseBackup(value: unknown): State {
+export function parseBackup(value: unknown): State {
   if (!isObject(value) || value["schemaVersion"] !== 1 || !isState(value["state"])) {
     throw new Error("The Google Drive file is not a valid Pocketwise backup.");
   }
   return value["state"];
+}
+
+export function restoreWithLocalPasscode(downloaded: State, localPasscode: string): State {
+  return { ...downloaded, settings: { ...downloaded.settings, passcode: localPasscode } };
 }
 
 async function uploadBackup(token: Token, state: State, file?: DriveFile): Promise<void> {
@@ -354,10 +358,7 @@ export function GoogleDriveSync({ currentState }: { currentState: State }) {
     try {
       const next = await authorizedToken();
       const downloaded = await downloadBackup(next, pendingFile);
-      actions.replaceAll({
-        ...downloaded,
-        settings: { ...downloaded.settings, passcode: actions.get().settings.passcode },
-      });
+      actions.replaceAll(restoreWithLocalPasscode(downloaded, actions.get().settings.passcode));
       setPendingFile(undefined);
       setStatus("Downloaded Google Drive data to this device.");
     } catch (cause) {
