@@ -62,7 +62,7 @@ function MonefyLedgerApp() {
   if (settings.passcode && !unlocked) return <PassLock code={settings.passcode} onOk={() => setUnlocked(true)} />;
 
   return (
-    <div className="relative flex h-[100dvh] w-full flex-col overflow-x-hidden overflow-y-auto bg-background text-foreground select-none">
+    <div className="app-viewport relative flex h-[100dvh] w-full flex-col overflow-x-hidden overflow-y-auto bg-background text-foreground select-none">
       <header className="z-30 flex h-[clamp(2.75rem,8dvh,4rem)] shrink-0 items-center gap-[clamp(0.5rem,2dvw,0.75rem)] bg-header px-[clamp(0.5rem,2dvw,0.75rem)] text-header-foreground shadow-md">
         <button aria-label="Open periods" className="p-[clamp(0.25rem,1dvh,0.5rem)]" onClick={() => { setRight(null); setLeft(!left); }}>
           {left || right ? <ArrowLeft size={26} /> : <Menu size={26} />}
@@ -435,7 +435,7 @@ function AddSheet({ s, init, defaultAccount, anchor, onClose }: { s: State; init
   };
   const cats = s.categories.filter((c) => c.type === type);
   return (
-    <div className="fixed inset-0 z-40 flex h-[100dvh] w-full flex-col overflow-x-hidden overflow-y-auto bg-background">
+    <div className="app-viewport z-40 flex h-[100dvh] w-full flex-col overflow-x-hidden overflow-y-auto bg-background">
       <div className="flex h-[clamp(2.75rem,8dvh,4rem)] shrink-0 items-center gap-3 bg-header px-3 text-header-foreground">
         <button aria-label="Close" className="p-1" onClick={onClose}><ArrowLeft size={34} strokeWidth={2} /></button>
         <div className="flex-1 text-2xl font-semibold">{type === "expense" ? "New expense" : "New income"}</div>
@@ -531,7 +531,7 @@ function RecordsList({ s, records, title, onClose, onEdit, cur }: { s: State; re
     .sort((a, b) => (a.cat?.type === b.cat?.type ? b.total - a.total : a.cat?.type === "income" ? -1 : 1));
   const all = records.reduce((a, r) => a + (r.type === "expense" ? r.amount : 0), 0) || 1;
   return (
-    <div className="fixed inset-0 z-30 flex w-full flex-col bg-background">
+    <div className="app-viewport z-30 flex w-full flex-col bg-background">
       <div className="flex items-center gap-3 bg-header px-3 py-4 text-header-foreground">
         <button aria-label="Close list" onClick={onClose}><ArrowLeft size={26} /></button><span className="text-lg">{title}</span>
       </div>
@@ -563,7 +563,7 @@ function PassLock({ code, onOk }: { code: string; onOk: () => void }) {
   const [v, setV] = useState("");
   useEffect(() => { if (v.length === 4) { if (v === code) onOk(); else setTimeout(() => setV(""), 300); } }, [v, code, onOk]);
   return (
-    <div className="flex h-[100dvh] w-full flex-col items-center justify-center gap-6 bg-background text-foreground">
+    <div className="app-viewport flex h-[100dvh] w-full flex-col items-center justify-center gap-6 bg-background text-foreground">
       <div className="font-script text-4xl">Monefy Pro</div><Lock className="text-teal" size={40} />
       <div className="flex gap-3">{[0,1,2,3].map((i) => <span key={i} className={`size-4 rounded-full border-2 border-teal ${i < v.length ? "bg-teal" : ""}`} />)}</div>
       <div className="grid grid-cols-3 gap-4">

@@ -155,16 +155,32 @@
   color-scheme: dark;
 }
 
+.app-viewport {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  margin: 0;
+}
+
 @layer base {
   * {
     border-color: var(--color-border);
   }
 
+  html,
   body {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    margin: 0;
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior: none;
+    overflow: hidden;
   }
 }

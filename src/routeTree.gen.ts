@@ -16,6 +16,9 @@ import { Route as ApiAuthCsrfRouteImport } from './routes/api/auth/csrf'
 import { Route as ApiAuthGoogleRouteImport } from './routes/api/auth/google'
 import { Route as ApiAuthLogoutRouteImport } from './routes/api/auth/logout'
 import { Route as ApiAuthSessionRouteImport } from './routes/api/auth/session'
+import { Route as ApiAuthEmailChallengeRouteImport } from './routes/api/auth/email/challenge'
+import { Route as ApiAuthEmailLoginRouteImport } from './routes/api/auth/email/login'
+import { Route as ApiAuthEmailRegisterRouteImport } from './routes/api/auth/email/register'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,6 +55,21 @@ const ApiAuthSessionRoute = ApiAuthSessionRouteImport.update({
   path: '/api/auth/session',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAuthEmailChallengeRoute = ApiAuthEmailChallengeRouteImport.update({
+  id: '/api/auth/email/challenge',
+  path: '/api/auth/email/challenge',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthEmailLoginRoute = ApiAuthEmailLoginRouteImport.update({
+  id: '/api/auth/email/login',
+  path: '/api/auth/email/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthEmailRegisterRoute = ApiAuthEmailRegisterRouteImport.update({
+  id: '/api/auth/email/register',
+  path: '/api/auth/email/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -61,6 +79,9 @@ export interface FileRoutesByFullPath {
   '/api/auth/google': typeof ApiAuthGoogleRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/session': typeof ApiAuthSessionRoute
+  '/api/auth/email/challenge': typeof ApiAuthEmailChallengeRoute
+  '/api/auth/email/login': typeof ApiAuthEmailLoginRoute
+  '/api/auth/email/register': typeof ApiAuthEmailRegisterRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -70,6 +91,9 @@ export interface FileRoutesByTo {
   '/api/auth/google': typeof ApiAuthGoogleRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/session': typeof ApiAuthSessionRoute
+  '/api/auth/email/challenge': typeof ApiAuthEmailChallengeRoute
+  '/api/auth/email/login': typeof ApiAuthEmailLoginRoute
+  '/api/auth/email/register': typeof ApiAuthEmailRegisterRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -80,6 +104,9 @@ export interface FileRoutesById {
   '/api/auth/google': typeof ApiAuthGoogleRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/session': typeof ApiAuthSessionRoute
+  '/api/auth/email/challenge': typeof ApiAuthEmailChallengeRoute
+  '/api/auth/email/login': typeof ApiAuthEmailLoginRoute
+  '/api/auth/email/register': typeof ApiAuthEmailRegisterRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -91,6 +118,9 @@ export interface FileRouteTypes {
     | '/api/auth/google'
     | '/api/auth/logout'
     | '/api/auth/session'
+    | '/api/auth/email/challenge'
+    | '/api/auth/email/login'
+    | '/api/auth/email/register'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -100,6 +130,9 @@ export interface FileRouteTypes {
     | '/api/auth/google'
     | '/api/auth/logout'
     | '/api/auth/session'
+    | '/api/auth/email/challenge'
+    | '/api/auth/email/login'
+    | '/api/auth/email/register'
   id:
     | '__root__'
     | '/'
@@ -109,6 +142,9 @@ export interface FileRouteTypes {
     | '/api/auth/google'
     | '/api/auth/logout'
     | '/api/auth/session'
+    | '/api/auth/email/challenge'
+    | '/api/auth/email/login'
+    | '/api/auth/email/register'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -119,6 +155,9 @@ export interface RootRouteChildren {
   ApiAuthGoogleRoute: typeof ApiAuthGoogleRoute
   ApiAuthLogoutRoute: typeof ApiAuthLogoutRoute
   ApiAuthSessionRoute: typeof ApiAuthSessionRoute
+  ApiAuthEmailChallengeRoute: typeof ApiAuthEmailChallengeRoute
+  ApiAuthEmailLoginRoute: typeof ApiAuthEmailLoginRoute
+  ApiAuthEmailRegisterRoute: typeof ApiAuthEmailRegisterRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -172,6 +211,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSessionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/auth/email/challenge': {
+      id: '/api/auth/email/challenge'
+      path: '/api/auth/email/challenge'
+      fullPath: '/api/auth/email/challenge'
+      preLoaderRoute: typeof ApiAuthEmailChallengeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/email/login': {
+      id: '/api/auth/email/login'
+      path: '/api/auth/email/login'
+      fullPath: '/api/auth/email/login'
+      preLoaderRoute: typeof ApiAuthEmailLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/email/register': {
+      id: '/api/auth/email/register'
+      path: '/api/auth/email/register'
+      fullPath: '/api/auth/email/register'
+      preLoaderRoute: typeof ApiAuthEmailRegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -183,6 +243,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAuthGoogleRoute: ApiAuthGoogleRoute,
   ApiAuthLogoutRoute: ApiAuthLogoutRoute,
   ApiAuthSessionRoute: ApiAuthSessionRoute,
+  ApiAuthEmailChallengeRoute: ApiAuthEmailChallengeRoute,
+  ApiAuthEmailLoginRoute: ApiAuthEmailLoginRoute,
+  ApiAuthEmailRegisterRoute: ApiAuthEmailRegisterRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

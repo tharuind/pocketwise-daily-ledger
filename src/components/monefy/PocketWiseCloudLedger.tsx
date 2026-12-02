@@ -461,7 +461,7 @@ export function PocketWiseCloudLedgerProvider({ children }: { children: ReactNod
     return <div className="grid min-h-screen place-items-center bg-background p-6 text-foreground"><div role="alert" className="max-w-sm space-y-4 text-center"><p>{phase.message}</p><button onClick={retryLoad} className="rounded bg-section px-4 py-2">Retry cloud load</button></div></div>;
   }
   if (phase.kind === "migration") {
-    return <div className="grid min-h-screen place-items-center bg-background p-6 text-foreground"><div className="max-w-md space-y-4 rounded bg-drawer p-5"><h1 className="text-xl">Choose a ledger for {phase.email}</h1><p>An older ledger was found on this device. Importing assigns that device's existing data to this Google account. Its passcode stays on this device.</p>{phase.invalidLegacy && <p role="alert" className="text-expense">The old local file could not be read. It will remain untouched; you can start with an empty ledger.</p>}{!phase.invalidLegacy && <button onClick={() => void chooseLegacyImport()} className="w-full rounded bg-section px-4 py-3">Import this device's ledger</button>}<button onClick={() => void chooseEmptyLedger()} className="w-full rounded bg-section px-4 py-3">Start with an empty ledger</button></div></div>;
+    return <div className="grid min-h-screen place-items-center bg-background p-6 text-foreground"><div className="max-w-md space-y-4 rounded bg-drawer p-5"><h1 className="text-xl">Choose a ledger for {phase.email}</h1><p>An older ledger was found on this device. Importing uploads its existing entries to this PocketWise account. The app-lock passcode stays on this device.</p>{phase.invalidLegacy && <p role="alert" className="text-expense">The old local file could not be read. It will remain untouched; you can start with an empty ledger.</p>}{!phase.invalidLegacy && <button onClick={() => void chooseLegacyImport()} className="w-full rounded bg-section px-4 py-3">Import this device's ledger</button>}<button onClick={() => void chooseEmptyLedger()} className="w-full rounded bg-section px-4 py-3">Start with an empty ledger</button></div></div>;
   }
   if (phase.kind === "resume") {
     return <div className="grid min-h-screen place-items-center bg-background p-6 text-foreground"><div className="max-w-md space-y-4 rounded bg-drawer p-5"><h1 className="text-xl">Your device copy is safe</h1><p>{phase.message || `Finish setting up the ledger for ${phase.email}.`}</p><button onClick={() => void retryPendingInitialization()} className="w-full rounded bg-section px-4 py-3">Retry cloud save</button></div></div>;
@@ -484,7 +484,7 @@ export function PocketWiseCloudLedgerProvider({ children }: { children: ReactNod
 export function PocketWiseCloudSyncStatus() {
   const sync = usePocketWiseCloudLedger();
   const phase = sync.phase;
-  if (phase.kind === "offline") return <p className="px-4 py-3 text-sm">This device is using its local ledger. Sign in to sync a separate account ledger.</p>;
+  if (phase.kind === "offline") return <p className="px-4 py-3 text-sm">This device is using its local ledger. Create an account or sign in to sync it automatically and open it on your other devices.</p>;
   if (phase.kind !== "ready") return null;
   const message = phase.saveStatus === "saving" ? "Saving changes to PocketWise…"
     : phase.saveStatus === "pending" ? "Changes are saved on this device and waiting to sync."

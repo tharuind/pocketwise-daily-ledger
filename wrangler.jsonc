@@ -1,6 +1,9 @@
 {
   "name": "tharuind-pocketwise-daily-ledger",
   "workers_dev": true,
+  "vars": {
+    "APP_ORIGIN": "https://tharuind-pocketwise-daily-ledger.tktharu123.workers.dev"
+  },
   "d1_databases": [
     {
       "binding": "DB",
