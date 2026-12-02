@@ -7,9 +7,11 @@ import { actions, accountBalance, useStore, type Category, type Rec, type State,
 import { label, range, shift, toInput, fromInput, type Period, type PeriodKind } from "@/lib/period";
 import { CURRENCIES, currencyName } from "@/lib/currencies";
 import { Icon, ICONS, COLORS } from "./icons";
+import { AccountSelector } from "./AccountSelector";
 import { GoogleDriveSync } from "./GoogleDriveSync";
 import { PocketWiseAccount, PocketWiseAuthProvider } from "./PocketWiseAuth";
 import { PocketWiseCloudLedgerProvider, PocketWiseCloudSyncStatus } from "./PocketWiseCloudLedger";
+import { NoteAutocomplete } from "./NoteAutocomplete";
 
 const fmtMoney = (n: number, c: string) => `${c}${n < 0 ? "-" : ""}${Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 2 })}`;
 
@@ -60,43 +62,43 @@ function MonefyLedgerApp() {
   if (settings.passcode && !unlocked) return <PassLock code={settings.passcode} onOk={() => setUnlocked(true)} />;
 
   return (
-    <div className="relative mx-auto flex h-[100dvh] max-w-md flex-col overflow-hidden bg-background text-foreground select-none">
-      <header className="z-30 flex h-16 shrink-0 items-center gap-3 bg-header px-3 text-header-foreground shadow-md">
-        <button aria-label="Open periods" className="p-2" onClick={() => { setRight(null); setLeft(!left); }}>
+    <div className="relative flex h-[100dvh] w-full flex-col overflow-x-hidden overflow-y-auto bg-background text-foreground select-none">
+      <header className="z-30 flex h-[clamp(2.75rem,8dvh,4rem)] shrink-0 items-center gap-[clamp(0.5rem,2dvw,0.75rem)] bg-header px-[clamp(0.5rem,2dvw,0.75rem)] text-header-foreground shadow-md">
+        <button aria-label="Open periods" className="p-[clamp(0.25rem,1dvh,0.5rem)]" onClick={() => { setRight(null); setLeft(!left); }}>
           {left || right ? <ArrowLeft size={26} /> : <Menu size={26} />}
         </button>
         <div className="flex-1 leading-tight">
-          <div className="font-script text-2xl">Monefy Pro</div>
-          <div className="text-sm opacity-80">{accName}</div>
+          <div className="font-script text-[clamp(1.125rem,3dvh,1.5rem)]">Monefy Pro</div>
+          <div className="text-[clamp(0.75rem,1.75dvh,0.875rem)] opacity-80">{accName}</div>
         </div>
-        <button aria-label="Transfer" className="p-2" onClick={() => setTransfer(true)}><ArrowLeftRight size={24} /></button>
-        <button aria-label="Open menu" className="p-2" onClick={() => { setLeft(false); setRight(right ? null : "menu"); }}><EllipsisVertical size={24} /></button>
+        <button aria-label="Transfer" className="p-[clamp(0.25rem,1dvh,0.5rem)]" onClick={() => setTransfer(true)}><ArrowLeftRight size={24} /></button>
+        <button aria-label="Open menu" className="p-[clamp(0.25rem,1dvh,0.5rem)]" onClick={() => { setLeft(false); setRight(right ? null : "menu"); }}><EllipsisVertical size={24} /></button>
       </header>
 
       <main
-        className="relative flex flex-1 flex-col"
+        className="relative flex min-h-0 flex-1 flex-col"
         onTouchStart={(e) => { touch.current = e.touches[0]?.clientX ?? null; }}
         onTouchEnd={(e) => {
           const x = e.changedTouches[0]?.clientX; if (touch.current == null || x == null) return;
           const dx = x - touch.current; if (Math.abs(dx) > 60) setPeriod((p) => shift(p, dx < 0 ? 1 : -1)); touch.current = null;
         }}
       >
-        <div className="flex justify-center gap-6 py-2 text-lg text-income">
+        <div className="flex shrink-0 justify-center gap-[clamp(0.75rem,3dvw,1.5rem)] py-[min(1dvh,0.5rem)] text-[clamp(0.875rem,2.25dvh,1.125rem)] text-income">
           <button onClick={() => setPeriod((p) => shift(p, -1))} aria-label="Previous">‹</button>
           <span>{l1}</span><span className="opacity-80">{l2}</span>
           <button onClick={() => setPeriod((p) => shift(p, 1))} aria-label="Next">›</button>
         </div>
         <Ring s={s} records={inPeriod} income={income} expense={expense} cur={settings.currency}
           onPick={(c) => setSheet({ type: "expense", categoryId: c.id })} />
-        <div className="flex items-center gap-4 px-6 pb-3">
-          <button aria-label="Records" className="text-income" onClick={() => setShowList(true)}><List size={40} strokeWidth={1.2} /></button>
-          <button onClick={() => setShowList(true)} className="flex-1 rounded bg-balance py-3 text-center text-2xl text-balance-foreground shadow">
+        <div className="mx-auto flex w-full max-w-5xl shrink-0 items-center gap-[clamp(0.5rem,2dvw,1rem)] px-[clamp(0.75rem,4vw,1.5rem)] pb-[min(1.5dvh,0.75rem)]">
+          <button aria-label="Records" className="text-income" onClick={() => setShowList(true)}><List className="size-[clamp(1.5rem,5dvh,2.5rem)]" strokeWidth={1.2} /></button>
+          <button onClick={() => setShowList(true)} className="flex-1 rounded bg-balance py-[min(1.5dvh,0.75rem)] text-center text-[clamp(1rem,3dvh,1.5rem)] text-balance-foreground shadow">
             {settings.budgetMode ? "Budget " : "Balance "}{fmtMoney(balance, settings.currency)}
           </button>
         </div>
-        <div className="flex justify-around pb-6">
-          <button aria-label="Add expense" onClick={() => setSheet({ type: "expense" })} className="grid size-28 place-items-center rounded-full border-[6px] border-expense text-expense active:scale-95 transition"><Minus size={44} strokeWidth={3} /></button>
-          <button aria-label="Add income" onClick={() => setSheet({ type: "income" })} className="grid size-28 place-items-center rounded-full border-[6px] border-income text-income active:scale-95 transition"><Plus size={44} strokeWidth={3} /></button>
+        <div className="mx-auto flex w-full max-w-3xl shrink-0 justify-around pb-[min(2dvh,1.25rem)]">
+          <button aria-label="Add expense" onClick={() => setSheet({ type: "expense" })} className="grid size-[clamp(3.5rem,14dvh,7rem)] place-items-center rounded-full border-[clamp(3px,0.75dvh,6px)] border-expense text-expense transition active:scale-95"><Minus className="size-[clamp(1.5rem,6dvh,2.75rem)]" strokeWidth={3} /></button>
+          <button aria-label="Add income" onClick={() => setSheet({ type: "income" })} className="grid size-[clamp(3.5rem,14dvh,7rem)] place-items-center rounded-full border-[clamp(3px,0.75dvh,6px)] border-income text-income transition active:scale-95"><Plus className="size-[clamp(1.5rem,6dvh,2.75rem)]" strokeWidth={3} /></button>
         </div>
       </main>
 
@@ -127,20 +129,20 @@ function Ring({ s, records, income, expense, cur, onPick }: { s: State; records:
   const pos: [number, number][] = [[0,0],[1,0],[2,0],[3,0],[0,1],[3,1],[0,2],[3,2],[0,3],[1,3],[2,3],[3,3]];
   const total = expense || 1;
   return (
-    <div className="relative mx-auto grid w-full flex-1 grid-cols-4 grid-rows-4 px-3">
+    <div className="relative mx-auto grid w-full max-w-5xl min-h-0 flex-1 grid-cols-4 grid-rows-4 px-3">
       {slots.map((c, i) => {
         const p = pos[i]; if (!p) return null;
         const v = byCat.get(c.id) ?? 0;
         return (
           <button key={c.id} onClick={() => onPick(c)} style={{ gridColumn: p[0] + 1, gridRow: p[1] + 1 }}
-            className="flex flex-col items-center justify-center gap-1 active:scale-90 transition" aria-label={c.name}>
+            className="flex flex-col items-center justify-center gap-1 active:scale-90 transition [&>svg]:size-[clamp(1.5rem,5.75dvh,2.875rem)]" aria-label={c.name}>
             <Icon name={c.icon} color={c.color} size={46} />
-            {v > 0 && <span className="text-xs" style={{ color: c.color }}>{Math.round((v / total) * 100)}%</span>}
+            {v > 0 && <span className="text-[clamp(0.625rem,1.5dvh,0.75rem)]" style={{ color: c.color }}>{Math.round((v / total) * 100)}%</span>}
           </button>
         );
       })}
       <div className="pointer-events-none col-start-2 col-end-4 row-start-2 row-end-4 grid place-items-center">
-        <svg viewBox="0 0 200 200" className="w-full max-w-[220px]">
+        <svg viewBox="0 0 200 200" className="h-full w-full max-h-full max-w-[220px]">
           <circle cx="100" cy="100" r={R} fill="none" className="stroke-ring-track" strokeWidth="34" />
           {segs.map((g) => (
             <circle key={g.id} cx="100" cy="100" r={R} fill="none" stroke={g.color} strokeWidth="34"
@@ -165,7 +167,7 @@ function LeftDrawer({ open, s, period, setPeriod, accountFilter, setAccountFilte
   const sel = s.accounts.find((a) => a.id === accountFilter);
   const kinds: [PeriodKind, string][] = [["day","Day"],["week","Week"],["month","Month"],["year","Year"],["all","All"]];
   return (
-    <aside className={`absolute bottom-0 left-0 top-16 z-20 w-[57%] overflow-y-auto bg-drawer p-3 transition-transform duration-300 ${open ? "translate-x-0" : "-translate-x-full"}`}>
+    <aside className={`absolute bottom-0 left-0 top-16 z-20 w-[min(57%,28rem)] overflow-y-auto bg-drawer p-3 transition-transform duration-300 ${open ? "translate-x-0" : "-translate-x-full"}`}>
       <div className="relative">
         <button onClick={() => setDd(!dd)} className="flex w-full items-center gap-3 rounded border-2 border-income/70 px-2 py-1 text-left">
           {sel ? <Icon name={sel.icon} color={sel.color} size={34} /> : <Icon name="tag" color="#e9b949" size={34} />}
@@ -220,7 +222,7 @@ const Section = ({ children, right }: { children: ReactNode; right?: ReactNode }
 function RightDrawer({ view, setView, s }: { view: RightView; setView: (v: RightView) => void; s: State }) {
   const back = () => setView("menu");
   return (
-    <aside className={`absolute bottom-0 right-0 top-16 z-20 w-[57%] overflow-y-auto bg-drawer transition-transform duration-300 ${view ? "translate-x-0" : "translate-x-full"}`}>
+    <aside className={`absolute bottom-0 right-0 top-16 z-20 w-[min(57%,28rem)] overflow-y-auto bg-drawer transition-transform duration-300 ${view ? "translate-x-0" : "translate-x-full"}`}>
       {view === "menu" && (
         <div className="flex flex-col items-center gap-12 py-10">
           {([["categories", NotebookTabs, "Categories"], ["accounts", Wallet, "Accounts"], ["currencies", CircleDollarSign, "Currencies"], ["settings", Gear, "Settings"]] as const).map(([v, I, n]) => (
@@ -412,7 +414,7 @@ function AddSheet({ s, init, defaultAccount, anchor, onClose }: { s: State; init
   const [note, setNote] = useState(e?.note ?? "");
   const [cat, setCat] = useState<string | undefined>(e?.categoryId ?? init.categoryId);
   const [picking, setPicking] = useState(false);
-  const selectedAccount = s.accounts.find((a) => a.id === account);
+  const savedNotes = useMemo(() => s.records.map((record) => record.note), [s.records]);
   const press = (k: string) => {
     if (k === "⌫") return setExpr((x) => x.slice(0, -1));
     if (k === "=") return setExpr(String(amount));
@@ -433,8 +435,8 @@ function AddSheet({ s, init, defaultAccount, anchor, onClose }: { s: State; init
   };
   const cats = s.categories.filter((c) => c.type === type);
   return (
-    <div className="fixed inset-0 z-40 mx-auto flex max-w-md flex-col bg-background">
-      <div className="flex h-16 shrink-0 items-center gap-3 bg-header px-3 text-header-foreground">
+    <div className="fixed inset-0 z-40 flex h-[100dvh] w-full flex-col overflow-x-hidden overflow-y-auto bg-background">
+      <div className="flex h-[clamp(2.75rem,8dvh,4rem)] shrink-0 items-center gap-3 bg-header px-3 text-header-foreground">
         <button aria-label="Close" className="p-1" onClick={onClose}><ArrowLeft size={34} strokeWidth={2} /></button>
         <div className="flex-1 text-2xl font-semibold">{type === "expense" ? "New expense" : "New income"}</div>
         <button aria-label="Switch expense and income" className="p-1" onClick={() => { setType(type === "expense" ? "income" : "expense"); setCat(undefined); }}>
@@ -451,44 +453,39 @@ function AddSheet({ s, init, defaultAccount, anchor, onClose }: { s: State; init
         </div>
       ) : (
         <>
-          <div className="relative flex h-24 shrink-0 items-center justify-center">
+          <div className="relative mx-auto flex h-[clamp(3rem,11dvh,6rem)] w-full max-w-4xl shrink-0 items-center justify-center px-2">
             <CalendarDays size={24} strokeWidth={1.8} />
-            <span className="ml-2 text-2xl">{displayDate}</span>
+            <span className="ml-2 text-center text-lg sm:text-2xl">{displayDate}</span>
             <input aria-label="Change date" type="date" value={date} onChange={(ev) => setDate(ev.target.value)} className="absolute inset-0 opacity-0" />
           </div>
-          <div className="mx-4 h-32 shrink-0 rounded-sm bg-[oklch(0.78_0.14_168)] text-[oklch(0.98_0_0)] shadow-md">
-            <div className="grid h-full grid-cols-[92px_1fr_72px] items-center">
-              <div className="relative flex h-full flex-col items-center justify-center overflow-hidden border-r border-white/10 px-1">
-                <Icon name={selectedAccount?.icon ?? "banknote"} color="currentColor" size={40} strokeWidth={1.5} />
-                <span className="mt-1 max-w-full truncate text-lg">{selectedAccount?.name ?? "Account"}</span>
-                <span className="text-sm">{s.settings.currency}</span>
-                <select
-                  aria-label="Choose account"
-                  value={account}
-                  onChange={(ev) => setAccount(ev.target.value)}
-                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                >
-                  {s.accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
-                </select>
+          <div className="relative mx-auto h-[clamp(5rem,15dvh,8rem)] w-[calc(100%-2rem)] max-w-4xl shrink-0 rounded-sm bg-[oklch(0.78_0.14_168)] text-[oklch(0.98_0_0)] shadow-md">
+            <div className="grid h-full grid-cols-[minmax(72px,92px)_minmax(0,1fr)_56px] items-center sm:grid-cols-[92px_1fr_72px]">
+              <div className="relative h-full border-r border-white/10">
+                <AccountSelector
+                  accounts={s.accounts}
+                  selectedId={account}
+                  currency={s.settings.currency}
+                  onSelect={setAccount}
+                />
               </div>
-              <div className="text-center text-7xl font-light leading-none">{expr === "" ? "0" : amount}</div>
+              <div className="truncate text-center text-5xl font-light leading-none sm:text-7xl">{expr === "" ? "0" : amount}</div>
               <button aria-label="Delete last digit" className="grid place-items-center" onClick={() => setExpr((x) => x.slice(0, -1))}>
                 <Delete size={42} strokeWidth={1.8} />
               </button>
             </div>
           </div>
-          <div className="mx-4 mt-8 flex h-12 shrink-0 items-end border-b-2 border-[oklch(0.78_0.14_168)]">
-            <PenLine size={30} className="mb-2 text-[oklch(0.78_0.14_168)]" strokeWidth={1.6} />
-            <input aria-label="Note" value={note} onChange={(ev) => setNote(ev.target.value)} placeholder="Note" className="mb-2 ml-3 flex-1 bg-transparent text-2xl text-foreground outline-none placeholder:text-foreground" />
+          <div className="mx-auto mt-[clamp(0.25rem,2dvh,1rem)] flex h-[clamp(2rem,6dvh,3rem)] w-[calc(100%-2rem)] max-w-4xl shrink-0 items-end border-b-2 border-[oklch(0.78_0.14_168)]">
+            <PenLine size={30} className="mb-2 shrink-0 text-[oklch(0.78_0.14_168)]" strokeWidth={1.6} />
+            <NoteAutocomplete notes={savedNotes} value={note} onChange={setNote} />
           </div>
           {cat && <div className="mx-4 mt-2 flex items-center gap-2 text-sm opacity-80"><Icon name={s.categories.find((c) => c.id === cat)?.icon ?? "tag"} color={s.categories.find((c) => c.id === cat)?.color} size={22} />{s.categories.find((c) => c.id === cat)?.name}</div>}
-          <div className="mt-auto grid grid-cols-4 gap-2 px-2 pb-2">
+          <div className="mx-auto mt-auto grid min-h-[8rem] max-h-[20rem] w-full max-w-4xl flex-1 grid-cols-4 grid-rows-4 gap-1 px-2 pb-1 sm:gap-2 sm:pb-2">
             {["1","2","3","+","4","5","6","-","7","8","9","×",".","0","=","÷"].map((k) => (
-              <button key={k} onClick={() => press(k)} className="h-16 border-2 border-foreground/20 rounded-sm bg-drawer text-4xl font-light active:bg-section">{k}</button>
+              <button key={k} onClick={() => press(k)} className="min-h-0 rounded-sm border-2 border-foreground/20 bg-drawer text-[clamp(1.25rem,5dvh,2.25rem)] font-light active:bg-section">{k}</button>
             ))}
           </div>
           <button disabled={amount <= 0} onClick={() => (cat ? save(cat) : setPicking(true))}
-            className={`h-20 shrink-0 text-3xl uppercase tracking-wider disabled:opacity-50 ${type === "expense" ? "bg-drawer text-foreground" : "bg-income text-income-foreground"}`}>
+            className={`mx-auto h-[clamp(2.75rem,9dvh,5rem)] w-full max-w-4xl shrink-0 text-[clamp(1.25rem,3dvh,2rem)] uppercase tracking-wider disabled:opacity-50 ${type === "expense" ? "bg-drawer text-foreground" : "bg-income text-income-foreground"}`}>
             {cat ? (e ? "Save" : `Add ${type}`) : "Choose category"}
           </button>
         </>
@@ -534,7 +531,7 @@ function RecordsList({ s, records, title, onClose, onEdit, cur }: { s: State; re
     .sort((a, b) => (a.cat?.type === b.cat?.type ? b.total - a.total : a.cat?.type === "income" ? -1 : 1));
   const all = records.reduce((a, r) => a + (r.type === "expense" ? r.amount : 0), 0) || 1;
   return (
-    <div className="fixed inset-0 z-30 mx-auto flex max-w-md flex-col bg-background">
+    <div className="fixed inset-0 z-30 flex w-full flex-col bg-background">
       <div className="flex items-center gap-3 bg-header px-3 py-4 text-header-foreground">
         <button aria-label="Close list" onClick={onClose}><ArrowLeft size={26} /></button><span className="text-lg">{title}</span>
       </div>
@@ -566,7 +563,7 @@ function PassLock({ code, onOk }: { code: string; onOk: () => void }) {
   const [v, setV] = useState("");
   useEffect(() => { if (v.length === 4) { if (v === code) onOk(); else setTimeout(() => setV(""), 300); } }, [v, code, onOk]);
   return (
-    <div className="mx-auto flex h-[100dvh] max-w-md flex-col items-center justify-center gap-6 bg-background text-foreground">
+    <div className="flex h-[100dvh] w-full flex-col items-center justify-center gap-6 bg-background text-foreground">
       <div className="font-script text-4xl">Monefy Pro</div><Lock className="text-teal" size={40} />
       <div className="flex gap-3">{[0,1,2,3].map((i) => <span key={i} className={`size-4 rounded-full border-2 border-teal ${i < v.length ? "bg-teal" : ""}`} />)}</div>
       <div className="grid grid-cols-3 gap-4">

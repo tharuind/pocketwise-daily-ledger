@@ -1,0 +1,126 @@
+{
+  "planHash": "3fffdada23f21560c1c89b0975b7275cdf2c62c3c6f79b81b44961788d789018",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-12-02T05:01:23.4825510Z",
+  "retryCount": 2,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 0,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "typescript-no-emit",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "",
+        "durationMs": 4870
+      },
+      {
+        "name": "tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E test\r\n\u003E vitest run\r\n\r\n\r\n RUN  v4.1.12 D:/myprojects/pocketwise-daily-ledger\r\n\r\n\r\n Test Files  8 passed (8)\r\n      Tests  50 passed (50)\r\n   Start at  10:31:14\r\n   Duration  3.10s (transform 514ms, setup 1.09s, import 1.71s, tests 2.36s, environment 4.14s)\r\n\r\n",
+        "durationMs": 3828,
+        "testResults": {
+          "testFramework": "vitest",
+          "runnerDetectedFrom": "package_json",
+          "testsTotal": 50,
+          "testsPassed": 50,
+          "testsFailed": 0,
+          "testsSkipped": 0,
+          "parseFailed": false
+        }
+      },
+      {
+        "name": "production-build",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E build\r\n\u003E vite build\r\n\r\n\u001B[33mThe plugin \u0022vite-tsconfig-paths\u0022 is detected. Vite now supports tsconfig paths resolution natively via the \u001B[1mresolve.tsconfigPaths\u001B[22m option. You can remove the plugin and set \u001B[1mresolve.tsconfigPaths: true\u001B[22m in your Vite config instead.\u001B[39m\r\n\u001B[36mvite v8.1.7 \u001B[32mbuilding client environment for production...\u001B[36m\u001B[39m\r\n\u001B[2K\r\ntransforming...\u2713 1909 modules transformed.\r\nrendering chunks...\r\ncomputing gzip size...\r\n.output/public/assets/styles-UKK_7yGN.css   82.95 kB \u2502 gzip:  14.25 kB\r\n.output/public/assets/routes-Dkr7ejDQ.js    89.72 kB \u2502 gzip:  27.05 kB\r\n.output/public/assets/index-D4tz_EF-.js    370.79 kB \u2502 gzip: 118.66 kB\r\n\r\n\u001B[32m\u2713 built in 670ms\u001B[39m\r\n\u001B[36mvite v8.1.7 \u001B[32mbuilding ssr environment for production...\u001B[36m\u001B[39m\r\n\u001B[2K\r\ntransforming...\u2713 79 modules transformed.\r\nrendering chunks...\r\ncomputing gzip size...\r\nnode_modules/.nitro/vite/services/ssr/assets/styles-UKK_7yGN.css                      82.95 kB \u2502 gzip: 14.25 kB\r\nnode_modules/.nitro/vite/services/ssr/assets/empty-plugin-adapters-D9UWiqvJ.js         0.22 kB \u2502 gzip:  0.16 kB\r\nnode_modules/.nitro/vite/services/ssr/assets/_tanstack-start-manifest_v-lnI0fxvB.js    0.67 kB \u2502 gzip:  0.35 kB\r\nnode_modules/.nitro/vite/services/ssr/assets/start-RKGGYzjZ.js                         1.57 kB \u2502 gzip:  0.71 kB\r\nnode_modules/.nitro/vite/services/ssr/assets/createCsrfMiddleware-B2To0gPJ.js          3.19 kB \u2502 gzip:  1.01 kB\r\nnode_modules/.nitro/vite/services/ssr/index.js                                         4.61 kB \u2502 gzip:  1.92 kB\r\nnode_modules/.nitro/vite/services/ssr/assets/router-CGdGBpGG.js                       32.41 kB \u2502 gzip:  8.10 kB\r\nnode_modules/.nitro/vite/services/ssr/assets/server-hT7gidMz.js                       66.50 kB \u2502 gzip: 16.98 kB\r\nnode_modules/.nitro/vite/services/ssr/assets/routes-BTphqk9L.js                      111.13 kB \u2502 gzip: 26.47 kB\r\n\r\n\u001B[32m\u2713 built in 210ms\u001B[39m\r\n\u001B[90m[\u001B[90mnitro\u001B[90m]\u001B[39m \u001B[35mo\u001B[39m Building [\u001B[35mNitro\u001B[39m] \u001B[2m(preset: \u001B[36mcloudflare-module\u001B[39m, compatibility: \u001B[36m2026-12-02\u001B[39m)\u001B[22m\r\n\u001B[90m[\u001B[90mnitro\u001B[90m]\u001B[39m \u001B[32m\u221A\u001B[39m Generated public \u001B[36m.output/public\u001B[39m\r\n\u001B[36mvite v8.1.7 \u001B[32mbuilding nitro environment for production...\u001B[36m\u001B[39m\r\n\r\n\u001B[43m\u001B[30m WARN \u001B[39m\u001B[49m \u001B[36minlineDynamicImports\u001B[39m option is ignored because the \u001B[36mcodeSplitting\u001B[39m option is specified.\r\n\r\n\u001B[2K\r\ntransforming...\u2713 2009 modules transformed.\r\nrendering chunks...\r\ncomputing gzip size...\r\n.output/server/_ssr/empty-plugin-adapters-D9UWiqvJ.mjs    0.23 kB \u2502 gzip:   0.16 kB\r\n.output/server/_chunks/ssr-renderer.mjs                   0.60 kB \u2502 gzip:   0.36 kB\r\n.output/server/_tanstack-start-manifest_v-lnI0fxvB.mjs    0.72 kB \u2502 gzip:   0.39 kB\r\n.output/server/_libs/hookable.mjs                         1.17 kB \u2502 gzip:   0.52 kB\r\n.output/server/_runtime.mjs                               1.18 kB \u2502 gzip:   0.57 kB\r\n.output/server/_ssr/start-RKGGYzjZ.mjs                    1.53 kB \u2502 gzip:   0.70 kB\r\n.output/server/_ssr/createCsrfMiddleware-B2To0gPJ.mjs     3.11 kB \u2502 gzip:   1.01 kB\r\n.output/server/_ssr/ssr.mjs                               4.55 kB \u2502 gzip:   1.92 kB\r\n.output/server/_libs/h3-v2\u002Brou3\u002Bsrvx.mjs                  9.87 kB \u2502 gzip:   3.06 kB\r\n.output/server/index.mjs                                 10.28 kB \u2502 gzip:   3.33 kB\r\n.output/server/_libs/tanstack__history.mjs               12.33 kB \u2502 gzip:   3.66 kB\r\n.output/server/_libs/seroval.mjs                         16.42 kB \u2502 gzip:   3.97 kB\r\n.output/server/_libs/h3\u002Brou3\u002Bsrvx.mjs                    17.32 kB \u2502 gzip:   4.99 kB\r\n.output/server/_libs/react\u002Btanstack__react-query.mjs     19.36 kB \u2502 gzip:   5.19 kB\r\n.output/server/_libs/jose.mjs                            32.37 kB \u2502 gzip:   9.18 kB\r\n.output/server/_ssr/router-CGdGBpGG.mjs                  32.56 kB \u2502 gzip:   8.12 kB\r\n.output/server/_libs/lucide-react.mjs                    42.78 kB \u2502 gzip:   9.09 kB\r\n.output/server/_ssr/server-hT7gidMz.mjs                  64.93 kB \u2502 gzip:  16.85 kB\r\n.output/server/_libs/@tanstack/router-core\u002B[...].mjs    105.13 kB \u2502 gzip:  24.85 kB\r\n.output/server/\n\u2026[truncated]",
+        "durationMs": 3275
+      },
+      {
+        "name": "home-page-responds",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n\u003C!DOCTYPE html\u003E\u003Chtml lang=\u0022en\u0022 data-tsd-source=\u0022/src/routes/__root.tsx:116:5\u0022\u003E\u003Chead data-tsd-source=\u0022/src/routes/__root.tsx:117:7\u0022\u003E\u003Cmeta charSet=\u0022utf-8\u0022/\u003E\u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1, viewport-fit=cover\u0022/\u003E\u003Clink rel=\u0022stylesheet\u0022 href=\u0022/src/styles.css\u0022 data-precedence=\u0022default\u0022/\u003E\u003Clink rel=\u0022stylesheet\u0022 href=\u0022https://fonts.googleapis.com/css2?family=Pacifico\u0026amp;family=Roboto:wght@300;400;500\u0026amp;display=swap\u0022 data-precedence=\u0022default\u0022/\u003E\u003Clink rel=\u0022stylesheet\u0022 href=\u0022/@tanstack-start/styles.css?routes=__root__%2C%2F\u0022 data-tanstack-router-dev-styles=\u0022true\u0022 data-precedence=\u0022default\u0022/\u003E\u003Ctitle\u003EMonefy Pro \u2014 Expense tracker\u003C/title\u003E\u003Cmeta name=\u0022theme-color\u0022 content=\u0022#5c5c5c\u0022/\u003E\u003Cmeta name=\u0022apple-mobile-web-app-capable\u0022 content=\u0022yes\u0022/\u003E\u003Cmeta name=\u0022mobile-web-app-capable\u0022 content=\u0022yes\u0022/\u003E\u003Cmeta name=\u0022apple-mobile-web-app-status-bar-style\u0022 content=\u0022black-translucent\u0022/\u003E\u003Cmeta name=\u0022apple-mobile-web-app-title\u0022 content=\u0022Monefy\u0022/\u003E\u003Cmeta name=\u0022description\u0022 content=\u0022Track daily expenses and income across accounts with a simple pie chart view.\u0022/\u003E\u003Cmeta property=\u0022og:title\u0022 content=\u0022Monefy Pro \u2014 Expense tracker\u0022/\u003E\u003Cmeta property=\u0022og:description\u0022 content=\u0022Track daily expenses and income across accounts with a simple pie chart view.\u0022/\u003E\u003Cmeta property=\u0022og:type\u0022 content=\u0022website\u0022/\u003E\u003Cmeta name=\u0022twitter:card\u0022 content=\u0022summary\u0022/\u003E\u003Clink rel=\u0022modulepreload\u0022 href=\u0022/@id/virtual:tanstack-start-dev-client-entry\u0022/\u003E\u003Clink rel=\u0022icon\u0022 href=\u0022/icon-192.png\u0022 type=\u0022image/png\u0022/\u003E\u003Clink rel=\u0022manifest\u0022 href=\u0022/manifest.webmanifest\u0022/\u003E\u003Clink rel=\u0022apple-touch-icon\u0022 href=\u0022/icon-192.png\u0022/\u003E\u003Clink rel=\u0022preconnect\u0022 href=\u0022https://fonts.googleapis.com\u0022/\u003E\u003C/head\u003E\u003Cbody data-tsd-source=\u0022/src/routes/__root.tsx:120:7\u0022\u003E\u003C!--$--\u003E\u003Cdiv class=\u0022grid min-h-screen place-items-center bg-background text-foreground\u0022 data-tsd-source=\u0022/src/components/monefy/PocketWiseCloudLedger.tsx:454:12\u0022\u003ELoading your ledger\u2026\u003C/div\u003E\u003Cscript\u003E(function(a,f){let l;try{l=JSON.parse(sessionStorage.getItem(a)||\u0022{}\u0022)}catch{return}const n=l?.[f||history.state?.__TSR_key];let c=!1;for(const t in n){const e=n[t],o=e?.scrollX,s=e?.scrollY;if(Number.isFinite(o)\u0026\u0026Number.isFinite(s)){if(t===\u0022window\u0022)scrollTo(o,s),c=!0;else if(t)try{const r=document.querySelector(t);r\u0026\u0026(r.scrollLeft=o,r.scrollTop=s)}catch{}}}if(c)return;const i=location.hash.slice(1);if(i){const t=history.state?.__hashScrollIntoViewOptions??!0;if(t){const e=document.getElementById(i);e\u0026\u0026e.scrollIntoView(t)}return}scrollTo(0,0)})(\u0022tsr-scroll-restoration-v1_3\u0022);document.currentScript.remove()\u003C/script\u003E\u003C!--/$--\u003E\u003Cscript data-tsr-stream-part=\u0022\u0022\u003E(self.$R=self.$R||{})[\u0022tsr\u0022]=[];self.$_TSR={h(){this.hydrated=!0,this.c()},e(){this.streamEnded=!0,this.c()},c(){this.hydrated\u0026\u0026this.streamEnded\u0026\u0026(delete self.$_TSR,delete self.$R.tsr)},p(e){this.initialized?e():this.buffer.push(e)},buffer:[]};$_TSR.router=($R=\u003E$R[0]={manifest:$R[1]={routes:$R[2]={__root__:$R[3]={preloads:$R[4]=[\u0022/@id/virtual:tanstack-start-dev-client-entry\u0022],scripts:$R[5]=[$R[6]={attrs:$R[7]={type:\u0022module\u0022,async:!0,src:\u0022/@id/virtual:tanstack-start-dev-client-entry\u0022}}],css:$R[8]=[$R[9]={href:\u0022/@tanstack-start/styles.css?routes=__root__%2C%2F\u0022,\u0022data-tanstack-router-dev-styles\u0022:!0}]}}},matches:$R[10]=[$R[11]={i:\u0022__root__#\u0022,u:1796187683112,s:\u0022success\u0022,ssr:!0},$R[12]={i:\u0022##\u0022,u:1796187683112,s:\u0022success\u0022,ssr:!0}]})($R[\u0022tsr\u0022]);$_TSR.e();{let s=document.currentScript,p;while((p=s.previousElementSibling)\u0026\u0026p.hasAttribute(\u0027data-tsr-stream-part\u0027))p.remove();s.remove()}\u003C/script\u003E\u003Cscript type=\u0022module\u0022 async=\u0022\u0022 src=\u0022/@id/virtual:tanstack-start-dev-client-entry\u0022\u003E\u003C/script\u003E\u003Cscript\u003Edocument.currentScript.remove();/*$tsr-stream-boundary*/\u003C/script\u003E\u003C/body\u003E\u003C/html\u003E\n--- server output ---\n\r\n\u003E dev:vite\r\n\u003E vite dev --host 127.0.0.1 --port 5173\r\n\r\n\u001B[33mThe plugin \u0022vite-tsconfig-paths\u0022 is detected. Vite now supports tsconfig paths resolution natively via the \u001B[1mresolve.tsconfigPaths\u001B[22m option. You can remove the plugin and set \u001B[1mresolve.tsconfigPaths: true\u001B[22m in your Vite config instead.\u001B[39m\r\n\r\n  \u001B[32m\u001B[1mVITE\u001B[22m v8.1.7\u001B[39m  \u001B[2mready in \u001B[0m\u001B[1m919\u001B[22m\u001B[2m\u001B[0m ms\u001B[22m\r\n\r\n  \u001B[32m\u279C\u001B[39m  \u001B[1mLocal\u001B[22m:  \n\u2026[truncated]",
+        "durationMs": 2748
+      }
+    ],
+    "executions": [
+      {
+        "source": "typescript-no-emit",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npx.cmd",
+        "args": [
+          "tsc",
+          "--noEmit"
+        ],
+        "cwd": "D:\\myprojects\\pocketwise-daily-ledger",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "tests-pass",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "test"
+        ],
+        "cwd": "D:\\myprojects\\pocketwise-daily-ledger",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "production-build",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "run",
+          "build"
+        ],
+        "cwd": "D:\\myprojects\\pocketwise-daily-ledger",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "home-page-responds",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "run",
+          "dev:vite",
+          "--",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "5173"
+        ],
+        "cwd": "D:\\myprojects\\pocketwise-daily-ledger",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      }
+    ]
+  }
+}

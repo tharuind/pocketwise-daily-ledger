@@ -1,0 +1,84 @@
+name: Deploy PocketWise to Cloudflare
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pocketwise-cloudflare-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Keep this gate disabled until Google OAuth and the GitHub Actions settings are ready.
+    if: ${{ github.ref == 'refs/heads/main' && vars.CF_PRODUCTION_DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CLOUDFLARE_ACCOUNT_ID: "102f10dd1d529dd3962964cadce68b05"
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+      VITE_GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+      APP_ORIGIN: https://tharuind-pocketwise-daily-ledger.tktharu123.workers.dev
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check deployment settings
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Add the CLOUDFLARE_API_TOKEN Actions secret."; exit 1; }
+          test -n "$GOOGLE_CLIENT_ID" || { echo "::error::Add the GOOGLE_CLIENT_ID Actions variable."; exit 1; }
+          test "$GOOGLE_CLIENT_ID" = "$VITE_GOOGLE_CLIENT_ID" || { echo "::error::The build and Worker Google client IDs must match."; exit 1; }
+
+      - name: Run tests
+        run: npm test
+
+      - name: Type-check
+        run: npx tsc --noEmit
+
+      - name: Build Worker and assets
+        run: npm run build
+
+      - name: Check deployment bundle
+        run: >-
+          npx wrangler deploy --config .output/server/wrangler.json --dry-run
+          --var "GOOGLE_CLIENT_ID:${GOOGLE_CLIENT_ID}"
+          --var "APP_ORIGIN:${APP_ORIGIN}"
+          --keep-vars
+
+      - name: Deploy Worker
+        run: >-
+          npx wrangler deploy --config .output/server/wrangler.json
+          --var "GOOGLE_CLIENT_ID:${GOOGLE_CLIENT_ID}"
+          --var "APP_ORIGIN:${APP_ORIGIN}"
+          --keep-vars
+
+      - name: Verify production routes
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in {1..12}; do
+            homepage_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$APP_ORIGIN/" || true)"
+            auth_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$APP_ORIGIN/api/auth/challenge" || true)"
+            if [[ "$homepage_status" == "200" && "$auth_status" == "200" ]]; then
+              echo "Production homepage and auth challenge are responding."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Production smoke check did not receive HTTP 200 from both routes."
+          exit 1

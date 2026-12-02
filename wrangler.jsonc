@@ -1,4 +1,6 @@
 {
+  "name": "tharuind-pocketwise-daily-ledger",
+  "workers_dev": true,
   "d1_databases": [
     {
       "binding": "DB",
