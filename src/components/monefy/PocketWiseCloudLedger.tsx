@@ -7,8 +7,8 @@ import {
   OFFLINE_LEDGER_KEY,
   activateStore,
   actions,
-  clearActiveStore,
   defaultState,
+  getStoreSnapshot,
   readStoredState,
   readStoredText,
   subscribeStore,
@@ -40,6 +40,7 @@ type Phase =
 type SyncContextValue = {
   phase: Phase;
   retrySave: () => void;
+  retryAuth: () => void;
   retryLoad: () => void;
   chooseLegacyImport: () => Promise<void>;
   chooseEmptyLedger: () => Promise<void>;
@@ -157,16 +158,25 @@ export function PocketWiseCloudLedgerProvider({ children }: { children: ReactNod
   const [loadAttempt, setLoadAttempt] = useState(0);
   const versionRef = useRef<string | null>(null);
   const bootstrap = useCallback(async (accountId: string, email: string, cancelled: () => boolean) => {
+    const cacheKey = userLedgerKey(accountId);
+    const initialCache = readStoredState(cacheKey);
+    const initialMeta = readMeta(accountId);
+    const localPreview = getStoreSnapshot();
+    if (initialCache) {
+      activateStore(cacheKey, initialCache);
+      versionRef.current = initialMeta.version;
+    } else {
+      versionRef.current = null;
+    }
     setPhase({ kind: "loading", userId: accountId });
     writeStoredText(LEGACY_SEALED_KEY, "1");
-    clearActiveStore();
-    versionRef.current = null;
     try {
       const cloud = await loadCloudLedger();
       if (cancelled()) return;
-      const cacheKey = userLedgerKey(accountId);
       const cached = readStoredState(cacheKey);
       const meta = readMeta(accountId);
+      const previewNow = getStoreSnapshot();
+      const previewChanged = comparableState(previewNow) !== comparableState(localPreview);
 
       if (cloud.ledger) {
         if (cached && comparableState(cached) !== comparableState(cloud.ledger)) {
@@ -178,6 +188,11 @@ export function PocketWiseCloudLedgerProvider({ children }: { children: ReactNod
             return;
           }
           setPhase({ kind: "conflict", userId: accountId, local: cached, cloud: cloud.ledger, cloudVersion: cloud.version, message: "This device and the cloud have different changes." });
+          return;
+        }
+
+        if (!cached && previewChanged) {
+          setPhase({ kind: "conflict", userId: accountId, local: previewNow, cloud: cloud.ledger, cloudVersion: cloud.version, message: "This device changed while the cloud ledger was loading." });
           return;
         }
 
@@ -210,7 +225,20 @@ export function PocketWiseCloudLedgerProvider({ children }: { children: ReactNod
       const owner = localStorageOwner();
       const legacyRaw = readStoredText(LEGACY_LEDGER_KEY);
       const parsedLegacy = legacyRaw ? readStoredState(LEGACY_LEDGER_KEY) : null;
-      const legacy = isImportableLegacyState(parsedLegacy) ? parsedLegacy : null;
+      const legacy = previewChanged
+        ? (isImportableLegacyState(previewNow) ? previewNow : null)
+        : (isImportableLegacyState(parsedLegacy) ? parsedLegacy : null);
+      if (previewChanged) {
+        setPhase({
+          kind: "migration",
+          userId: accountId,
+          email,
+          legacy,
+          invalidLegacy: !legacy,
+          message: "Changes made on this device are ready to import.",
+        });
+        return;
+      }
       if (!owner && legacyRaw && !meta.legacyDecision) {
         setPhase({
           kind: "migration",
@@ -285,12 +313,10 @@ export function PocketWiseCloudLedgerProvider({ children }: { children: ReactNod
   useEffect(() => {
     let cancelled = false;
     if (authStatus === "loading") {
-      clearActiveStore();
       setPhase({ kind: "loading", userId: null });
       return () => { cancelled = true; };
     }
     if (auth.state.status === "error") {
-      clearActiveStore();
       setPhase({ kind: "auth-error", message: auth.state.message });
       return () => { cancelled = true; };
     }
@@ -438,9 +464,11 @@ export function PocketWiseCloudLedgerProvider({ children }: { children: ReactNod
   }, [initialSave, readyUserId]);
 
   const retrySave = useCallback(() => retrySaveRef.current?.(), []);
+  const retryAuth = useCallback(() => { void auth.refreshSession(); }, [auth.refreshSession]);
   const context: SyncContextValue = {
     phase,
     retrySave,
+    retryAuth,
     retryLoad,
     chooseLegacyImport,
     chooseEmptyLedger,
@@ -449,17 +477,6 @@ export function PocketWiseCloudLedgerProvider({ children }: { children: ReactNod
     keepLocalVersion,
   };
 
-  const retryAuth = () => void auth.refreshSession();
-  if (auth.state.status === "loading" || phase.kind === "loading") {
-    return <div className="grid min-h-screen place-items-center bg-background text-foreground">Loading your ledger…</div>;
-  }
-  if (auth.state.status === "error" || phase.kind === "auth-error") {
-    const message = phase.kind === "auth-error" ? phase.message : auth.state.status === "error" ? auth.state.message : "Could not check your account.";
-    return <div className="grid min-h-screen place-items-center bg-background p-6 text-foreground"><div role="alert" className="max-w-sm space-y-4 text-center"><p>{message}</p><button onClick={retryAuth} className="rounded bg-section px-4 py-2">Try again</button></div></div>;
-  }
-  if (phase.kind === "load-error") {
-    return <div className="grid min-h-screen place-items-center bg-background p-6 text-foreground"><div role="alert" className="max-w-sm space-y-4 text-center"><p>{phase.message}</p><button onClick={retryLoad} className="rounded bg-section px-4 py-2">Retry cloud load</button></div></div>;
-  }
   if (phase.kind === "migration") {
     return <div className="grid min-h-screen place-items-center bg-background p-6 text-foreground"><div className="max-w-md space-y-4 rounded bg-drawer p-5"><h1 className="text-xl">Choose a ledger for {phase.email}</h1><p>An older ledger was found on this device. Importing uploads its existing entries to this PocketWise account. The app-lock passcode stays on this device.</p>{phase.invalidLegacy && <p role="alert" className="text-expense">The old local file could not be read. It will remain untouched; you can start with an empty ledger.</p>}{!phase.invalidLegacy && <button onClick={() => void chooseLegacyImport()} className="w-full rounded bg-section px-4 py-3">Import this device's ledger</button>}<button onClick={() => void chooseEmptyLedger()} className="w-full rounded bg-section px-4 py-3">Start with an empty ledger</button></div></div>;
   }
@@ -473,10 +490,9 @@ export function PocketWiseCloudLedgerProvider({ children }: { children: ReactNod
     return <div className="grid min-h-screen place-items-center bg-background p-6 text-foreground"><div className="max-w-md space-y-4 rounded bg-drawer p-5"><h1 className="text-xl">Ledger changes conflict</h1><p role="alert">{phase.message || "This device and the cloud changed separately. Both copies are preserved until you choose which one to continue with."}</p><p>This device has {localCount} records. The cloud has {cloudCount} records.</p><button disabled={resolving} onClick={useCloudVersion} className="w-full rounded bg-section px-4 py-3 disabled:opacity-50">Use cloud version</button><button disabled={resolving} onClick={() => void keepLocalVersion()} className="w-full rounded bg-section px-4 py-3 disabled:opacity-50">Keep this device's version</button></div></div>;
   }
 
-  const phaseMatchesAuth = phase.kind === "offline"
-    ? auth.state.status === "signed-out"
-    : phase.kind === "ready" && auth.state.status === "signed-in" && phase.userId === auth.state.user.id;
-  if (!phaseMatchesAuth) return <div className="grid min-h-screen place-items-center bg-background text-foreground">Switching ledger…</div>;
+  if (phase.kind === "ready" && (auth.state.status === "signed-out" || (auth.state.status === "signed-in" && phase.userId !== auth.state.user.id))) {
+    return <div className="grid min-h-screen place-items-center bg-background text-foreground">Opening your device ledger…</div>;
+  }
 
   return <SyncContext.Provider value={context}>{children}</SyncContext.Provider>;
 }
@@ -485,6 +501,9 @@ export function PocketWiseCloudSyncStatus() {
   const sync = usePocketWiseCloudLedger();
   const phase = sync.phase;
   if (phase.kind === "offline") return <p className="px-4 py-3 text-sm">This device is using its local ledger. Create an account or sign in to sync it automatically and open it on your other devices.</p>;
+  if (phase.kind === "loading") return <p className="px-4 py-3 text-sm" role="status">Your device ledger opens first. Checking PocketWise sync in the background…</p>;
+  if (phase.kind === "auth-error") return <div className="space-y-2 px-4 py-3 text-sm"><p role="alert">Your device ledger is available. {phase.message}</p><button onClick={sync.retryAuth} className="rounded bg-section px-3 py-2">Retry account check</button></div>;
+  if (phase.kind === "load-error") return <div className="space-y-2 px-4 py-3 text-sm"><p role="alert">Your device ledger is available. Cloud sync could not load: {phase.message}</p><button onClick={sync.retryLoad} className="rounded bg-section px-3 py-2">Retry cloud load</button></div>;
   if (phase.kind !== "ready") return null;
   const message = phase.saveStatus === "saving" ? "Saving changes to PocketWise…"
     : phase.saveStatus === "pending" ? "Changes are saved on this device and waiting to sync."

@@ -51,7 +51,12 @@ export function defaultState(): State {
 
 let state: State = defaultState();
 let loaded = false;
-let activeStorageKey: string | null = KEY;
+function initialStorageKey(): string {
+  return readStoredText(LEGACY_OWNER_KEY) || readStoredText(LEGACY_SEALED_KEY)
+    ? OFFLINE_LEDGER_KEY
+    : KEY;
+}
+let activeStorageKey: string | null = initialStorageKey();
 const listeners = new Set<() => void>();
 
 function mergeState(value: unknown): State {
